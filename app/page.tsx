@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ImageInput from '@/components/ImageInput';
 import ResultCard from '@/components/ResultCard';
-import { analyzeDogMoodDemo } from '@/lib/model';
+import { analyzeDogMood } from '@/lib/model';
 import { PredictionResult } from '@/lib/postprocess';
 import { MOOD_CONFIG, MOOD_ORDER } from '@/lib/tips';
 
@@ -27,7 +27,7 @@ export default function HomePage() {
   const onAnalyze = async () => {
     if (!file) return;
     setLoading(true);
-    try { setResult(await analyzeDogMoodDemo(file)); }
+    try { setResult(await analyzeDogMood(file)); }
     catch { setError('Analysis failed.'); }
     finally { setLoading(false); }
   };

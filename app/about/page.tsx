@@ -16,7 +16,7 @@ export default function AboutPage() {
         </div>
         <div className="bg-white p-6 rounded-2xl border border-slate-200">
           <h2 className="font-bold text-slate-900 mb-1">Limitations</h2>
-          <p>Relaxed and sad expressions may overlap. Task 1 displays a labeled demo placeholder until model training completes in Task 2–3.</p>
+          <p>Relaxed and sad expressions may overlap. Predictions run locally in your browser via ONNX Runtime Web.</p>
         </div>
       </main>
     </div>

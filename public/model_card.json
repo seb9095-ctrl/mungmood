@@ -1,0 +1,109 @@
+{
+  "model": "MungMood dog mood classifier",
+  "arch": "resnet18",
+  "onnx_file": "mungmood.onnx",
+  "precision": "INT8 (dynamic)",
+  "opset": 17,
+  "input": {
+    "name": "input",
+    "dtype": "float32",
+    "shape": [
+      1,
+      3,
+      224,
+      224
+    ]
+  },
+  "output": {
+    "name": "logits",
+    "dtype": "float32",
+    "shape": [
+      1,
+      4
+    ],
+    "order": [
+      "sad",
+      "angry",
+      "relaxed",
+      "happy"
+    ]
+  },
+  "preprocessing": {
+    "steps": [
+      "decode RGB",
+      "resize shorter side to 256 (bilinear)",
+      "center crop 224x224",
+      "scale to [0,1]",
+      "normalize (x-mean)/std",
+      "HWC -> NCHW"
+    ],
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "postprocessing": "softmax -> argmax; if max prob < 0.5 show \"Not sure\"",
+  "data": {
+    "train": 2640,
+    "val": 467,
+    "test": 800,
+    "split_source": "mungmood_split.zip (seed 42)"
+  },
+  "training": {
+    "stage1_epochs": 5,
+    "stage1_lr": 0.001,
+    "stage2_epochs": 25,
+    "stage2_lr": 0.0001,
+    "batch_size": 32,
+    "weight_decay": 0.0001,
+    "label_smoothing": 0.1,
+    "patience": 5,
+    "seed": 42
+  },
+  "val": {
+    "mobilenet_v3_large": {
+      "macro_f1": 0.8107,
+      "acc": 0.8094,
+      "best_epoch": 17
+    },
+    "resnet18": {
+      "macro_f1": 0.8556,
+      "acc": 0.8565,
+      "best_epoch": 18
+    }
+  },
+  "test": {
+    "mobilenet_v3_large": {
+      "test_acc": 0.8075,
+      "test_f1": 0.8086,
+      "nonrot_acc": 0.7948,
+      "nonrot_f1": 0.7927,
+      "n_nonrot": 692
+    },
+    "resnet18": {
+      "test_acc": 0.8413,
+      "test_f1": 0.8415,
+      "nonrot_acc": 0.8396,
+      "nonrot_f1": 0.8353,
+      "n_nonrot": 692
+    }
+  },
+  "export": {
+    "fp32_mb": 44.704752,
+    "int8_mb": 11.230831,
+    "fp32_max_prob_diff_vs_pytorch": 1e-06,
+    "fp32_argmax_agree": 1.0,
+    "acc_pytorch": 0.84125,
+    "acc_fp32": 0.84125,
+    "acc_int8": 0.8475,
+    "f1_int8": 0.847605,
+    "use_int8": true
+  },
+  "quick_test": false
+}

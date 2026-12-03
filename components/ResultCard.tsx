@@ -27,11 +27,6 @@ export default function ResultCard({ isAnalyzing, result, onReset }: { isAnalyzi
     <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
       <div>
         <h2 className="text-lg font-bold text-slate-800 mb-3">2. Mood Analysis Result</h2>
-        {result.isDemo && (
-          <div className="mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-xs font-semibold">
-            🚧 Demo placeholder: not a real prediction (ONNX model integrated in Task 3)
-          </div>
-        )}
         {result.confident ? (
           <div className={`p-4 rounded-xl border ${info.bgClass} ${info.borderClass} flex items-center gap-4`}>
             <span className="text-4xl">{info.emoji}</span>
