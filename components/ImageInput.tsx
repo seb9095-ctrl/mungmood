@@ -20,7 +20,7 @@ export default function ImageInput({ previewUrl, error, isAnalyzing, onFileSelec
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-lg font-bold text-slate-800">1. Select Dog Photo</h2>
           <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
-            ● Task 1 UI Prototype
+            ● ONNX Browser Inference
           </span>
         </div>
         <div className="grid grid-cols-2 gap-3 mb-4">
