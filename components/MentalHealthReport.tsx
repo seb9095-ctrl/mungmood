@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useMemo } from "react";
+import VetSummaryCard from "./VetSummaryCard";
 import { EmotionProbs, ContextTag, BehaviorTag, CONTEXT_OPTIONS, BEHAVIOR_OPTIONS, generateMentalHealthReport, MentalReport } from "@/lib/reportGenerator";
 
 interface Props { probs?: EmotionProbs | null; }
@@ -120,6 +121,7 @@ export default function MentalHealthReport({ probs }: Props) {
           </div>
         </div>
       </div>
+      <VetSummaryCard history={history} viewYear={viewYear} viewMonth={viewMonth} />
     </div>
   );
 }
