@@ -1,3 +1,4 @@
+import MentalHealthReport from "@/components/MentalHealthReport";
 'use client';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -71,7 +72,7 @@ export default function HomePage() {
         {/* 감정 분석 완료 시 심층 정신건강 리포트 섹션 표시 */}
         {emotionProbs && <MentalHealthReport probs={emotionProbs} />}
 
-        <div className="mt-8 p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 space-y-1">
+        {result && <MentalHealthReport probs={result.probs} />}<div className="mt-8 p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 space-y-1">
           <p className="font-semibold text-slate-700">📸 Photo Tips & Disclaimer</p>
           <p>Use a clear photo of one dog facing the camera. For informational reference only, not veterinary diagnosis.</p>
         </div>
