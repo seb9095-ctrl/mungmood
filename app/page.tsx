@@ -20,24 +20,33 @@ export default function HomePage() {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const onSelect = (f: File) => {
-    setError(null); setResult(null);
-    if (!['image/jpeg', 'image/png'].includes(f.type)) return setError('Please upload a JPEG or PNG image.');
-    if (f.size > 10 * 1024 * 1024) return setError('File must be under 10 MB.');
+    setError(null);
+    setResult(null);
+    if (!['image/jpeg', 'image/png'].includes(f.type)) return setError('JPG 또는 PNG 이미지만 업로드할 수 있습니다.');
+    if (f.size > 10 * 1024 * 1024) return setError('파일 용량은 10MB 이하여야 합니다.');
     if (preview) URL.revokeObjectURL(preview);
-    setFile(f); setPreview(URL.createObjectURL(f));
+    setFile(f);
+    setPreview(URL.createObjectURL(f));
   };
 
   const onAnalyze = async () => {
     if (!file) return;
     setLoading(true);
-    try { setResult(await analyzeDogMood(file)); }
-    catch { setError('Analysis failed.'); }
-    finally { setLoading(false); }
+    try {
+      setResult(await analyzeDogMood(file));
+    } catch {
+      setError('감정 분석 중 오류가 발생했습니다. 다시 시도해 주세요.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   const onReset = () => {
     if (preview) URL.revokeObjectURL(preview);
-    setFile(null); setPreview(null); setResult(null); setError(null);
+    setFile(null);
+    setPreview(null);
+    setResult(null);
+    setError(null);
   };
 
   const emotionProbs = result
@@ -48,7 +57,9 @@ export default function HomePage() {
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-          <Link href="/" onClick={() => setActiveTab('analyze')} className="font-extrabold text-xl text-indigo-600">🐶 MungMood</Link>
+          <Link href="/" onClick={() => setActiveTab('analyze')} className="font-extrabold text-xl text-indigo-600">
+            🐶 멍무드(MungMood)
+          </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#f1f5f9', padding: '4px', borderRadius: '12px' }}>
             <button
               type="button"
@@ -85,7 +96,9 @@ export default function HomePage() {
               🎯 강아지 표정 퀴즈
             </button>
           </div>
-          <Link href="/about" className="text-sm font-semibold text-slate-600 hover:text-indigo-600 hidden sm:inline">About Model</Link>
+          <Link href="/about" className="text-sm font-semibold text-slate-600 hover:text-indigo-600 hidden sm:inline">
+            모델 소개
+          </Link>
         </div>
       </header>
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
@@ -94,8 +107,10 @@ export default function HomePage() {
         ) : (
           <>
             <div className="text-center max-w-2xl mx-auto mb-8">
-              <h1 className="text-3xl sm:text-4xl font-extrabold mb-3">How is your dog feeling?</h1>
-              <p className="text-slate-600 text-sm sm:text-base mb-4">Upload a photo of your dog to predict its mood and get tailored care advice.</p>
+              <h1 className="text-3xl sm:text-4xl font-extrabold mb-3">우리 강아지 기분은 어떨까요?</h1>
+              <p className="text-slate-600 text-sm sm:text-base mb-4">
+                강아지 사진을 올리면 표정 감정을 분석하고 맞춤형 케어 팁과 스트레스 리포트를 제공합니다.
+              </p>
               <div className="flex flex-wrap justify-center gap-2">
                 {MOOD_ORDER.map((m) => (
                   <span key={m} className="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200">
@@ -105,15 +120,21 @@ export default function HomePage() {
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <ImageInput previewUrl={preview} error={error} isAnalyzing={loading} onFileSelect={onSelect} onAnalyze={onAnalyze} />
+              <ImageInput
+                previewUrl={preview}
+                error={error}
+                isAnalyzing={loading}
+                onFileSelect={onSelect}
+                onAnalyze={onAnalyze}
+              />
               <ResultCard isAnalyzing={loading} result={result} onReset={onReset} />
             </div>
 
             <MentalHealthReport probs={emotionProbs} />
 
             <div className="mt-8 p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 space-y-1">
-              <p className="font-semibold text-slate-700">📸 Photo Tips & Disclaimer</p>
-              <p>Use a clear photo of one dog facing the camera. For informational reference only, not veterinary diagnosis.</p>
+              <p className="font-semibold text-slate-700">📸 촬영 안내 및 유의사항</p>
+              <p>강아지 한 마리의 얼굴이 정면에서 잘 보이는 선명한 사진을 사용해 주세요. 본 서비스는 참고용이며 수의학적 진단을 대신하지 않습니다.</p>
             </div>
           </>
         )}
