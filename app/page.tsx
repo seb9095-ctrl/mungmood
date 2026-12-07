@@ -4,11 +4,13 @@ import Link from 'next/link';
 import ImageInput from '@/components/ImageInput';
 import ResultCard from '@/components/ResultCard';
 import MentalHealthReport from '@/components/MentalHealthReport';
+import MoodQuizTab from '@/components/MoodQuizTab';
 import { analyzeDogMood } from '@/lib/model';
 import { PredictionResult } from '@/lib/postprocess';
 import { MOOD_CONFIG, MOOD_ORDER } from '@/lib/tips';
 
 export default function HomePage() {
+  const [activeTab, setActiveTab] = useState<'analyze' | 'quiz'>('analyze');
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +40,6 @@ export default function HomePage() {
     setFile(null); setPreview(null); setResult(null); setError(null);
   };
 
-  // PredictionResult의 확률 객체 추출 (probs 또는 probabilities 호환)
   const emotionProbs = result
     ? ('probs' in result ? (result as any).probs : (result as any).probabilities)
     : null;
@@ -46,35 +47,76 @@ export default function HomePage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
       <header className="bg-white border-b border-slate-200 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link href="/" className="font-extrabold text-xl text-indigo-600">🐶 MungMood</Link>
-          <Link href="/about" className="text-sm font-semibold text-slate-600 hover:text-indigo-600">About Model</Link>
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+          <Link href="/" onClick={() => setActiveTab('analyze')} className="font-extrabold text-xl text-indigo-600">🐶 MungMood</Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#f1f5f9', padding: '4px', borderRadius: '12px' }}>
+            <button
+              type="button"
+              onClick={() => setActiveTab('analyze')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '9px',
+                fontSize: '13px',
+                fontWeight: 700,
+                border: 'none',
+                backgroundColor: activeTab === 'analyze' ? '#ffffff' : 'transparent',
+                color: activeTab === 'analyze' ? '#4f46e5' : '#475569',
+                boxShadow: activeTab === 'analyze' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                cursor: 'pointer',
+              }}
+            >
+              🔍 감정 분석 & 리포트
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('quiz')}
+              style={{
+                padding: '6px 14px',
+                borderRadius: '9px',
+                fontSize: '13px',
+                fontWeight: 700,
+                border: 'none',
+                backgroundColor: activeTab === 'quiz' ? '#ffffff' : 'transparent',
+                color: activeTab === 'quiz' ? '#4f46e5' : '#475569',
+                boxShadow: activeTab === 'quiz' ? '0 1px 2px rgba(0,0,0,0.08)' : 'none',
+                cursor: 'pointer',
+              }}
+            >
+              🎯 강아지 표정 퀴즈
+            </button>
+          </div>
+          <Link href="/about" className="text-sm font-semibold text-slate-600 hover:text-indigo-600 hidden sm:inline">About Model</Link>
         </div>
       </header>
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 py-8">
-        <div className="text-center max-w-2xl mx-auto mb-8">
-          <h1 className="text-3xl sm:text-4xl font-extrabold mb-3">How is your dog feeling?</h1>
-          <p className="text-slate-600 text-sm sm:text-base mb-4">Upload a photo of your dog to predict its mood and get tailored care advice.</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {MOOD_ORDER.map((m) => (
-              <span key={m} className="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200">
-                {MOOD_CONFIG[m].emoji} {MOOD_CONFIG[m].label}
-              </span>
-            ))}
-          </div>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <ImageInput previewUrl={preview} error={error} isAnalyzing={loading} onFileSelect={onSelect} onAnalyze={onAnalyze} />
-          <ResultCard isAnalyzing={loading} result={result} onReset={onReset} />
-        </div>
+        {activeTab === 'quiz' ? (
+          <MoodQuizTab />
+        ) : (
+          <>
+            <div className="text-center max-w-2xl mx-auto mb-8">
+              <h1 className="text-3xl sm:text-4xl font-extrabold mb-3">How is your dog feeling?</h1>
+              <p className="text-slate-600 text-sm sm:text-base mb-4">Upload a photo of your dog to predict its mood and get tailored care advice.</p>
+              <div className="flex flex-wrap justify-center gap-2">
+                {MOOD_ORDER.map((m) => (
+                  <span key={m} className="px-3 py-1 rounded-full text-xs font-semibold bg-white border border-slate-200">
+                    {MOOD_CONFIG[m].emoji} {MOOD_CONFIG[m].label}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <ImageInput previewUrl={preview} error={error} isAnalyzing={loading} onFileSelect={onSelect} onAnalyze={onAnalyze} />
+              <ResultCard isAnalyzing={loading} result={result} onReset={onReset} />
+            </div>
 
-        {/* 감정 분석 완료 시 심층 정신건강 리포트 섹션 표시 */}
-        <MentalHealthReport probs={emotionProbs} />
+            <MentalHealthReport probs={emotionProbs} />
 
-        <div className="mt-8 p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 space-y-1">
-          <p className="font-semibold text-slate-700">📸 Photo Tips & Disclaimer</p>
-          <p>Use a clear photo of one dog facing the camera. For informational reference only, not veterinary diagnosis.</p>
-        </div>
+            <div className="mt-8 p-4 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 space-y-1">
+              <p className="font-semibold text-slate-700">📸 Photo Tips & Disclaimer</p>
+              <p>Use a clear photo of one dog facing the camera. For informational reference only, not veterinary diagnosis.</p>
+            </div>
+          </>
+        )}
       </main>
     </div>
   );
