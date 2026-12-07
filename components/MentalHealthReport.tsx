@@ -36,6 +36,13 @@ export default function MentalHealthReport({ probs }: Props) {
     return { month: i + 1, avg: m.length ? Math.round(m.reduce((a, c) => a + c.stressScore, 0) / m.length) : 0, count: m.length };
   }), [history, viewYear]);
   const calendarDays = useMemo(() => [...Array(new Date(viewYear, viewMonth, 1).getDay()).fill(null), ...Array.from({ length: new Date(viewYear, viewMonth + 1, 0).getDate() }, (_, i) => i + 1)], [viewYear, viewMonth]);
+  const handleResetLogs = () => {
+    if (history.length === 0) return;
+    if (!window.confirm("저장된 모든 마음 캘린더 및 스트레스 기록을 초기화할까요? 이 작업은 되돌릴 수 없습니다.")) return;
+    setHistory([]);
+    setReport(null);
+    try { localStorage.removeItem("mungmood_mental_logs_v2"); } catch {}
+  };
   const moveMonth = (d: number) => { const n = new Date(viewYear, viewMonth + d, 1); setViewYear(n.getFullYear()); setViewMonth(n.getMonth()); };
   const selectedDayLogs = logsByDate[selectedDateKey] || [];
   const sevColor = { good: "#10b981", caution: "#f59e0b", warning: "#f43f5e" };
@@ -104,7 +111,14 @@ export default function MentalHealthReport({ probs }: Props) {
         <div style={cardStyle}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
             <h4 style={{ fontSize: "16px", fontWeight: 700, color: "#0f172a" }}>📊 {viewYear}년 월별 스트레스 추이</h4>
-            <span style={{ fontSize: "11px", color: "#64748b" }}>0~100 (낮을수록 안정)</span>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <span style={{ fontSize: "11px", color: "#64748b" }}>0~100 (낮을수록 안정)</span>
+              {history.length > 0 && (
+                <button type="button" onClick={handleResetLogs} style={{ padding: "4px 10px", borderRadius: "8px", border: "1px solid #fecdd3", backgroundColor: "#fff1f2", color: "#e11d48", fontSize: "11px", fontWeight: 700, cursor: "pointer" }}>
+                  기록 초기화
+                </button>
+              )}
+            </div>
           </div>
           <div style={{ height: "200px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "6px", padding: "24px 10px 10px", borderRadius: "12px", backgroundColor: "#f8fafc", border: "1px solid #f1f5f9" }}>
             {monthlyStats.map((s) => {
