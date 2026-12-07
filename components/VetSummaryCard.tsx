@@ -149,7 +149,7 @@ export default function VetSummaryCard({ history, viewYear, viewMonth }: Props) 
     let curY = boxY + boxH + 28;
     ctx.fillStyle = "#0f172a";
     ctx.font = "bold 15px sans-serif";
-    ctx.fillText("주요 관찰 기록 요약 (최근 3건)", 28, curY);
+    ctx.fillText("최신 관찰 메모 요약 (최근 3건)", 28, curY);
     curY += 14;
 
     ctx.font = noteFont;
@@ -269,7 +269,7 @@ export default function VetSummaryCard({ history, viewYear, viewMonth }: Props) 
             </div>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-            <span style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a" }}>주요 관찰 메모 요약</span>
+            <span style={{ fontSize: "12px", fontWeight: 700, color: "#0f172a" }}>최신 관찰 메모 요약</span>
             {stats.recentNotes.map((n) => (
               <div key={n.id} style={{ padding: "8px 12px", borderRadius: "8px", backgroundColor: "#ffffff", border: "1px solid #e2e8f0", fontSize: "12px", color: "#334155" }}>
                 <strong style={{ color: "#4f46e5" }}>[{n.dateKey}] {n.statusTitle} ({n.stressScore}점):</strong> {n.summary}
