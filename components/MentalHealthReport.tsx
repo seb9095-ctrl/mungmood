@@ -5,7 +5,6 @@ import { EmotionProbs, ContextTag, BehaviorTag, CONTEXT_OPTIONS, BEHAVIOR_OPTION
 interface Props { probs?: EmotionProbs | null; }
 interface SavedLog { id: string; dateKey: string; displayDate: string; statusTitle: string; summary: string; stressScore: number; severity: MentalReport["severity"]; }
 const toDateKey = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
 export default function MentalHealthReport({ probs }: Props) {
   const [selectedContext, setSelectedContext] = useState<ContextTag | null>(null);
   const [selectedBehaviors, setSelectedBehaviors] = useState<BehaviorTag[]>([]);
@@ -18,8 +17,7 @@ export default function MentalHealthReport({ probs }: Props) {
 
   useEffect(() => { try { const r = localStorage.getItem("mungmood_mental_logs_v2"); if (r) setHistory(JSON.parse(r)); } catch {} }, []);
   useEffect(() => { setSelectedContext(null); setSelectedBehaviors([]); setReport(null); }, [probs]);
-  const toggleBehavior = (id: BehaviorTag) => setSelectedBehaviors((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
-
+  const toggleBehavior = (id: BehaviorTag) => setSelectedBehaviors((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   const handleGenerateReport = () => {
     if (!probs) return;
     const gen = generateMentalHealthReport(probs, selectedContext, selectedBehaviors);
@@ -33,80 +31,95 @@ export default function MentalHealthReport({ probs }: Props) {
 
   const logsByDate = useMemo(() => { const m: Record<string, SavedLog[]> = {}; history.forEach((l) => (m[l.dateKey] ||= []).push(l)); return m; }, [history]);
   const monthlyStats = useMemo(() => Array.from({ length: 12 }, (_, i) => {
-    const p = `${viewYear}-${String(i + 1).padStart(2, "0")}`; const m = history.filter((h) => h.dateKey.startsWith(p));
+    const pre = `${viewYear}-${String(i + 1).padStart(2, "0")}`; const m = history.filter((h) => h.dateKey.startsWith(pre));
     return { month: i + 1, avg: m.length ? Math.round(m.reduce((a, c) => a + c.stressScore, 0) / m.length) : 0, count: m.length };
   }), [history, viewYear]);
   const calendarDays = useMemo(() => [...Array(new Date(viewYear, viewMonth, 1).getDay()).fill(null), ...Array.from({ length: new Date(viewYear, viewMonth + 1, 0).getDate() }, (_, i) => i + 1)], [viewYear, viewMonth]);
   const moveMonth = (d: number) => { const n = new Date(viewYear, viewMonth + d, 1); setViewYear(n.getFullYear()); setViewMonth(n.getMonth()); };
   const selectedDayLogs = logsByDate[selectedDateKey] || [];
-  const badgeStyle = { good: "bg-emerald-100 text-emerald-800 border-emerald-200", caution: "bg-amber-100 text-amber-800 border-amber-200", warning: "bg-rose-100 text-rose-800 border-rose-200" };
-  const barColor = { good: "bg-emerald-500", caution: "bg-amber-500", warning: "bg-rose-500" };
-
+  const sevColor = { good: "#10b981", caution: "#f59e0b", warning: "#f43f5e" };
+  const cardStyle: React.CSSProperties = { backgroundColor: "#ffffff", border: "1px solid #e2e8f0", borderRadius: "16px", padding: "20px", boxShadow: "0 1px 3px rgba(0,0,0,0.06)" };
   return (
-    <div className="mt-6 space-y-6">
+    <div style={{ marginTop: "24px", display: "flex", flexDirection: "column", gap: "20px" }}>
       {probs && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-lg font-bold text-slate-900">심층 정신건강 리포트 만들기</h3>
-          <div className="my-3 flex flex-wrap gap-2">
-            {CONTEXT_OPTIONS.map((i) => <button key={i.id} type="button" onClick={() => setSelectedContext(selectedContext === i.id ? null : i.id)} className={`rounded-full border px-3 py-1 text-xs ${selectedContext === i.id ? "bg-indigo-600 text-white" : "bg-slate-50 text-slate-700"}`}>{i.label}</button>)}
+        <div style={cardStyle}>
+          <h3 style={{ fontSize: "18px", fontWeight: 700, color: "#0f172a", marginBottom: "12px" }}>심층 정신건강 리포트 만들기</h3>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "12px" }}>
+            {CONTEXT_OPTIONS.map((i) => <button key={i.id} type="button" onClick={() => setSelectedContext(selectedContext === i.id ? null : i.id)} style={{ padding: "6px 12px", borderRadius: "999px", fontSize: "12px", fontWeight: 600, border: "1px solid #cbd5e1", backgroundColor: selectedContext === i.id ? "#4f46e5" : "#f8fafc", color: selectedContext === i.id ? "#fff" : "#334155", cursor: "pointer" }}>{i.label}</button>)}
           </div>
-          <div className="mb-4 flex flex-wrap gap-2">
-            {BEHAVIOR_OPTIONS.map((i) => { const a = selectedBehaviors.includes(i.id); return <button key={i.id} type="button" onClick={() => toggleBehavior(i.id)} className={`rounded-full border px-3 py-1 text-xs ${a ? "bg-slate-900 text-white" : "bg-white text-slate-700"}`}>{a ? "✓ " : "+ "}{i.label}</button>; })}
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", marginBottom: "16px" }}>
+            {BEHAVIOR_OPTIONS.map((i) => { const a = selectedBehaviors.includes(i.id); return <button key={i.id} type="button" onClick={() => toggleBehavior(i.id)} style={{ padding: "6px 12px", borderRadius: "999px", fontSize: "12px", fontWeight: 600, border: "1px solid #cbd5e1", backgroundColor: a ? "#0f172a" : "#fff", color: a ? "#fff" : "#334155", cursor: "pointer" }}>{a ? "✓ " : "+ "}{i.label}</button>; })}
           </div>
-          <button type="button" onClick={handleGenerateReport} className="w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white">리포트 생성 및 캘린더 저장</button>
+          <button type="button" onClick={handleGenerateReport} style={{ width: "100%", padding: "12px", borderRadius: "12px", backgroundColor: "#4f46e5", color: "#fff", fontSize: "14px", fontWeight: 700, border: "none", cursor: "pointer" }}>리포트 생성 및 캘린더 저장</button>
           {report && (
-            <div className="mt-4 space-y-3 rounded-xl border bg-slate-50 p-4">
-              <div className="flex justify-between"><span className={`rounded-full border px-3 py-1 text-xs font-bold ${badgeStyle[report.severity]}`}>{report.statusTitle}</span><span className="text-xs font-bold">스트레스 {report.stressScore}/100</span></div>
-              <p className="text-sm text-slate-800">{report.summary}</p>
-              <div className="rounded bg-white p-2.5 text-xs text-slate-700"><strong>교차 분석:</strong> {report.behavioralInsight}</div>
+            <div style={{ marginTop: "16px", padding: "16px", borderRadius: "12px", backgroundColor: "#f8fafc", border: "1px solid #e2e8f0", display: "flex", flexDirection: "column", gap: "10px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <span style={{ padding: "4px 10px", borderRadius: "999px", fontSize: "12px", fontWeight: 700, backgroundColor: "#eef2ff", color: "#3730a3" }}>{report.statusTitle}</span>
+                <span style={{ fontSize: "13px", fontWeight: 700, color: "#0f172a" }}>스트레스 {report.stressScore}/100</span>
+              </div>
+              <p style={{ fontSize: "14px", color: "#1e293b", lineHeight: 1.5 }}>{report.summary}</p>
+              <div style={{ padding: "10px", borderRadius: "8px", backgroundColor: "#fff", fontSize: "12px", color: "#334155" }}><strong>교차 분석:</strong> {report.behavioralInsight}</div>
             </div>
           )}
         </div>
-      )}<div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-3 flex items-center justify-between">
-          <h4 className="text-base font-bold text-slate-900">📅 반려견 마음 캘린더</h4>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => moveMonth(-1)} className="rounded border px-2 py-0.5 text-xs">◀</button>
-            <span className="text-sm font-bold">{viewYear}.{String(viewMonth + 1).padStart(2, "0")}</span>
-            <button type="button" onClick={() => moveMonth(1)} className="rounded border px-2 py-0.5 text-xs">▶</button>
+      )}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px" }}>
+        <div style={cardStyle}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+            <h4 style={{ fontSize: "16px", fontWeight: 700, color: "#0f172a" }}>📅 반려견 마음 캘린더</h4>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+              <button type="button" onClick={() => moveMonth(-1)} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#fff", fontSize: "12px", cursor: "pointer" }}>◀</button>
+              <span style={{ fontSize: "14px", fontWeight: 700, color: "#0f172a" }}>{viewYear}.{String(viewMonth + 1).padStart(2, "0")}</span>
+              <button type="button" onClick={() => moveMonth(1)} style={{ padding: "4px 8px", borderRadius: "6px", border: "1px solid #cbd5e1", background: "#fff", fontSize: "12px", cursor: "pointer" }}>▶</button>
+            </div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "4px", textAlign: "center", fontSize: "11px", fontWeight: 700, color: "#94a3b8", marginBottom: "6px" }}>
+            {["일", "월", "화", "수", "목", "금", "토"].map((w) => <div key={w}>{w}</div>)}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: "4px" }}>
+            {calendarDays.map((day, idx) => {
+              if (!day) return <div key={`e-${idx}`} style={{ height: "44px" }} />;
+              const dKey = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+              const latest = (logsByDate[dKey] || [])[0];
+              const isSel = selectedDateKey === dKey;
+              return (
+                <button key={dKey} type="button" onClick={() => setSelectedDateKey(dKey)} style={{ height: "44px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "space-between", padding: "4px", borderRadius: "8px", border: isSel ? "2px solid #4f46e5" : "1px solid #f1f5f9", backgroundColor: isSel ? "#eef2ff" : "#f8fafc", fontSize: "12px", fontWeight: isSel ? 700 : 500, color: "#1e293b", cursor: "pointer" }}>
+                  <span>{day}</span>
+                  {latest ? <span style={{ width: "8px", height: "8px", borderRadius: "50%", backgroundColor: sevColor[latest.severity] }} /> : <span style={{ height: "8px" }} />}
+                </button>
+              );
+            })}
+          </div>
+          <div style={{ marginTop: "14px", padding: "12px", borderRadius: "12px", backgroundColor: "#f8fafc", fontSize: "12px" }}>
+            <p style={{ fontWeight: 700, color: "#0f172a", marginBottom: "6px" }}>{selectedDateKey} 기록 ({selectedDayLogs.length}건)</p>
+            {selectedDayLogs.length === 0 ? <p style={{ color: "#94a3b8" }}>저장된 리포트가 없습니다.</p> : selectedDayLogs.map((it) => (
+              <div key={it.id} style={{ marginBottom: "6px", padding: "8px", borderRadius: "8px", border: "1px solid #e2e8f0", backgroundColor: "#fff" }}>
+                <strong style={{ color: "#0f172a" }}>{it.statusTitle}</strong> <span style={{ color: "#4f46e5", fontWeight: 700 }}>({it.stressScore}점)</span>
+                <p style={{ color: "#475569", marginTop: "4px" }}>{it.summary}</p>
+              </div>
+            ))}
           </div>
         </div>
-        <div className="grid grid-cols-7 gap-1">
-          {calendarDays.map((day, idx) => {
-            if (!day) return <div key={`e-${idx}`} className="h-11" />;
-            const dKey = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-            const latest = (logsByDate[dKey] || [])[0];
-            return (
-              <button key={dKey} type="button" onClick={() => setSelectedDateKey(dKey)} className={`flex h-11 flex-col items-center justify-between rounded-lg border p-1 text-xs ${selectedDateKey === dKey ? "border-indigo-600 bg-indigo-50 font-bold" : "border-slate-100"}`}>
-                <span>{day}</span>
-                {latest ? <span className={`h-2 w-2 rounded-full ${barColor[latest.severity]}`} /> : <span className="h-2" />}
-              </button>
-            );
-          })}
-        </div>
-        <div className="mt-3 rounded-xl bg-slate-50 p-3 text-xs">
-          <p className="mb-1.5 font-bold">{selectedDateKey} 기록 ({selectedDayLogs.length}건)</p>
-          {selectedDayLogs.length === 0 ? <p className="text-slate-400">저장된 리포트가 없습니다.</p> : selectedDayLogs.map((it) => <div key={it.id} className="mb-1.5 rounded border bg-white p-2"><strong>{it.statusTitle}</strong> ({it.stressScore}점)<p className="text-slate-600">{it.summary}</p></div>)}
-        </div>
-      </div>
-
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h4 className="mb-3 text-base font-bold text-slate-900">📊 {viewYear}년 월별 스트레스 추이</h4>
-        <div className="flex h-48 items-end justify-between gap-1 rounded-xl bg-slate-50 px-2 pt-6 pb-2">
-          {monthlyStats.map((s) => {
-            const bg = s.avg === 0 ? "bg-slate-200" : s.avg >= 75 ? "bg-rose-500" : s.avg >= 45 ? "bg-amber-500" : "bg-emerald-500";
-            return (
-              <div key={s.month} className="flex h-full flex-1 flex-col items-center justify-end">
-                <span className="mb-1 text-[10px] font-bold">{s.count > 0 ? s.avg : "-"}</span>
-                <div className={`w-full max-w-[20px] rounded-t ${bg}`} style={{ height: `${s.count === 0 ? 6 : Math.max(12, s.avg)}%` }} />
-                <span className="mt-1 text-[10px] text-slate-500">{s.month}월</span>
-              </div>
-            );
-          })}
+        <div style={cardStyle}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+            <h4 style={{ fontSize: "16px", fontWeight: 700, color: "#0f172a" }}>📊 {viewYear}년 월별 스트레스 추이</h4>
+            <span style={{ fontSize: "11px", color: "#64748b" }}>0~100 (낮을수록 안정)</span>
+          </div>
+          <div style={{ height: "200px", display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "6px", padding: "24px 10px 10px", borderRadius: "12px", backgroundColor: "#f8fafc", border: "1px solid #f1f5f9" }}>
+            {monthlyStats.map((s) => {
+              const bg = s.avg === 0 ? "#cbd5e1" : s.avg >= 75 ? "#f43f5e" : s.avg >= 45 ? "#f59e0b" : "#10b981";
+              const barH = s.count === 0 ? 10 : Math.max(20, Math.round((s.avg / 100) * 145));
+              return (
+                <div key={s.month} style={{ flex: 1, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-end" }}>
+                  <span style={{ fontSize: "10px", fontWeight: 700, color: "#475569", marginBottom: "4px" }}>{s.count > 0 ? s.avg : "-"}</span>
+                  <div style={{ width: "100%", maxWidth: "22px", height: `${barH}px`, backgroundColor: bg, borderRadius: "4px 4px 0 0", transition: "height 0.3s" }} />
+                  <span style={{ fontSize: "10px", color: "#64748b", marginTop: "6px" }}>{s.month}월</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>
-  </div>
-);
+  );
 }

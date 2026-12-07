@@ -1,5 +1,2 @@
-@import "tailwindcss" source(none);
-@source "../components/MentalHealthReport.tsx";
-@source "../app";
+@import "tailwindcss" source("../app");
 @source "../components";
-@source "../lib";
