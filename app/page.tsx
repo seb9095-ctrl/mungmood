@@ -1,5 +1,4 @@
 'use client';
-import MentalHealthReport from "@/components/MentalHealthReport";
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import ImageInput from '@/components/ImageInput';
