@@ -1,0 +1,100 @@
+{
+  "model": "mungmood.onnx",
+  "all_test": {
+    "n": 800,
+    "accuracy": 0.8475,
+    "macro_f1": 0.8476,
+    "per_class": {
+      "sad": {
+        "precision": 0.825,
+        "recall": 0.8376,
+        "f1": 0.8312,
+        "support": 197
+      },
+      "angry": {
+        "precision": 0.9167,
+        "recall": 0.7739,
+        "f1": 0.8392,
+        "support": 199
+      },
+      "relaxed": {
+        "precision": 0.7699,
+        "recall": 0.8614,
+        "f1": 0.8131,
+        "support": 202
+      },
+      "happy": {
+        "precision": 0.8981,
+        "recall": 0.9158,
+        "f1": 0.9069,
+        "support": 202
+      }
+    }
+  },
+  "non_rotated_test": {
+    "n": 692,
+    "accuracy": 0.8468,
+    "macro_f1": 0.8426,
+    "per_class": {
+      "sad": {
+        "precision": 0.7973,
+        "recall": 0.8138,
+        "f1": 0.8055,
+        "support": 145
+      },
+      "angry": {
+        "precision": 0.9024,
+        "recall": 0.7655,
+        "f1": 0.8284,
+        "support": 145
+      },
+      "relaxed": {
+        "precision": 0.789,
+        "recall": 0.86,
+        "f1": 0.823,
+        "support": 200
+      },
+      "happy": {
+        "precision": 0.9113,
+        "recall": 0.9158,
+        "f1": 0.9136,
+        "support": 202
+      }
+    }
+  },
+  "rotated_only_test": {
+    "n": 108,
+    "accuracy": 0.8519,
+    "macro_f1": 0.5431,
+    "per_class": {
+      "sad": {
+        "precision": 0.9038,
+        "recall": 0.9038,
+        "f1": 0.9038,
+        "support": 52
+      },
+      "angry": {
+        "precision": 0.9556,
+        "recall": 0.7963,
+        "f1": 0.8687,
+        "support": 54
+      },
+      "relaxed": {
+        "precision": 0.25,
+        "recall": 1.0,
+        "f1": 0.4,
+        "support": 2
+      },
+      "happy": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "support": 0
+      }
+    }
+  },
+  "low_confidence_rate": 0.085,
+  "accuracy_when_confident": 0.8757,
+  "target_macro_f1": 0.65,
+  "meets_target": true
+}
